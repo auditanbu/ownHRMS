@@ -1,0 +1,29 @@
+{% extends 'self_service/base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="profile-layout">
+  <div class="card profile-card">
+    <div class="card-body" style="text-align:center;">
+      <div class="profile-avatar">{{ emp.first_name[0] }}{{ emp.last_name[0] }}</div>
+      <h2>{{ emp.full_name }}</h2>
+      <p class="text-muted">{{ emp.role.name if emp.role else 'N/A' }}</p>
+      <span class="badge badge-success badge-lg">{{ emp.status.title() }}</span>
+      <div class="profile-meta" style="margin-top:20px;">
+        <div><i class="fa fa-id-badge"></i> {{ emp.employee_id }}</div>
+        <div><i class="fa fa-building"></i> {{ emp.company.name if emp.company else '—' }}</div>
+        <div><i class="fa fa-sitemap"></i> {{ emp.department.name if emp.department else '—' }}</div>
+        <div><i class="fa fa-envelope"></i> {{ emp.email }}</div>
+        <div><i class="fa fa-phone"></i> {{ emp.phone or '—' }}</div>
+        <div><i class="fa fa-venus-mars"></i> {{ emp.gender or '—' }}</div>
+        <div><i class="fa fa-cake-candles"></i> {{ emp.date_of_birth.strftime('%b %d, %Y') if emp.date_of_birth else '—' }}</div>
+        <div><i class="fa fa-calendar"></i> Joined: {{ emp.date_joined.strftime('%b %d, %Y') if emp.date_joined else '—' }}</div>
+        {% if emp.address %}
+        <div><i class="fa fa-location-dot"></i> {{ emp.address }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

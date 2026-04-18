@@ -7,10 +7,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body>
 
-{% if current_user.is_authenticated %}
-<!-- Sidebar -->
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <div class="logo">
@@ -20,34 +18,98 @@
     <button class="sidebar-toggle" id="sidebarToggle"><i class="fa fa-bars"></i></button>
   </div>
 
+  <!-- Role badge -->
+  <div class="sidebar-role">
+    {% set role_icons = {'super_admin': 'fa-shield-halved', 'hr_manager': 'fa-user-gear', 'manager': 'fa-user-check', 'employee': 'fa-user'} %}
+    {% set role_labels = {'super_admin': 'Super Admin', 'hr_manager': 'HR Manager', 'manager': 'Manager', 'employee': 'Employee'} %}
+    <i class="fa {{ role_icons.get(current_user.role, 'fa-user') }}"></i>
+    <span>{{ role_labels.get(current_user.role, current_user.role.title()) }}</span>
+    {% if current_user.company %}
+      <small class="sidebar-company">{{ current_user.company.name }}</small>
+    {% endif %}
+  </div>
+
   <nav class="sidebar-nav">
+    <!-- Dashboard -->
     <a href="{{ url_for('dashboard.index') }}" class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
       <i class="fa fa-chart-pie"></i><span>Dashboard</span>
     </a>
+
+    <!-- Super Admin only: Companies & Users -->
+    {% if current_user.role == 'super_admin' %}
+    <div class="nav-section">Administration</div>
+    <a href="{{ url_for('companies.index') }}" class="nav-item {% if 'companies' in request.endpoint %}active{% endif %}">
+      <i class="fa fa-building"></i><span>Companies</span>
+    </a>
+    <a href="{{ url_for('users.index') }}" class="nav-item {% if 'users' in request.endpoint %}active{% endif %}">
+      <i class="fa fa-users-gear"></i><span>User Management</span>
+    </a>
+    {% endif %}
+
+    <!-- HR functions: super_admin + hr_manager -->
+    {% if current_user.role in ('super_admin', 'hr_manager') %}
     <div class="nav-section">Workforce</div>
-    <a href="{{ url_for('employees.index') }}" class="nav-item {% if 'employees' in request.endpoint %}active{% endif %}">
+    <a href="{{ url_for('employees.index') }}" class="nav-item {% if request.endpoint in ('employees.index','employees.new','employees.edit','employees.detail') %}active{% endif %}">
       <i class="fa fa-users"></i><span>Employees</span>
     </a>
     <a href="{{ url_for('employees.departments') }}" class="nav-item {% if request.endpoint == 'employees.departments' %}active{% endif %}">
       <i class="fa fa-sitemap"></i><span>Departments</span>
     </a>
-    <div class="nav-section">Time & Leave</div>
-    <a href="{{ url_for('attendance.index') }}" class="nav-item {% if 'attendance' in request.endpoint %}active{% endif %}">
-      <i class="fa fa-clock"></i><span>Attendance</span>
+
+    <div class="nav-section">Time &amp; Leave</div>
+    <a href="{{ url_for('attendance.index') }}" class="nav-item {% if request.endpoint == 'attendance.index' %}active{% endif %}">
+      <i class="fa fa-clock"></i><span>Mark Attendance</span>
     </a>
     <a href="{{ url_for('attendance.report') }}" class="nav-item {% if request.endpoint == 'attendance.report' %}active{% endif %}">
       <i class="fa fa-calendar-check"></i><span>Attendance Report</span>
     </a>
-    <a href="{{ url_for('leave.index') }}" class="nav-item {% if 'leave' in request.endpoint and request.endpoint != 'leave.types' %}active{% endif %}">
+    <a href="{{ url_for('leave.index') }}" class="nav-item {% if request.endpoint in ('leave.index','leave.new') %}active{% endif %}">
       <i class="fa fa-calendar-minus"></i><span>Leave Requests</span>
     </a>
     <a href="{{ url_for('leave.types') }}" class="nav-item {% if request.endpoint == 'leave.types' %}active{% endif %}">
       <i class="fa fa-tag"></i><span>Leave Types</span>
     </a>
+
     <div class="nav-section">Finance</div>
     <a href="{{ url_for('payroll.index') }}" class="nav-item {% if 'payroll' in request.endpoint %}active{% endif %}">
       <i class="fa fa-money-bill-wave"></i><span>Payroll</span>
     </a>
+    {% endif %}
+
+    <!-- Manager: team view & leave approval -->
+    {% if current_user.role == 'manager' %}
+    <div class="nav-section">My Team</div>
+    <a href="{{ url_for('employees.index') }}" class="nav-item {% if 'employees' in request.endpoint %}active{% endif %}">
+      <i class="fa fa-users"></i><span>Team Members</span>
+    </a>
+    <a href="{{ url_for('attendance.report') }}" class="nav-item {% if request.endpoint == 'attendance.report' %}active{% endif %}">
+      <i class="fa fa-calendar-check"></i><span>Attendance Report</span>
+    </a>
+    <a href="{{ url_for('leave.index') }}" class="nav-item {% if 'leave' in request.endpoint %}active{% endif %}">
+      <i class="fa fa-calendar-minus"></i><span>Leave Approvals</span>
+    </a>
+    {% endif %}
+
+    <!-- Self-service: employee/manager -->
+    {% if current_user.role in ('employee', 'manager') %}
+    <div class="nav-section">Self Service</div>
+    <a href="{{ url_for('self_service.dashboard') }}" class="nav-item {% if request.endpoint == 'self_service.dashboard' %}active{% endif %}">
+      <i class="fa fa-gauge"></i><span>My Dashboard</span>
+    </a>
+    <a href="{{ url_for('self_service.profile') }}" class="nav-item {% if request.endpoint == 'self_service.profile' %}active{% endif %}">
+      <i class="fa fa-id-card"></i><span>My Profile</span>
+    </a>
+    <a href="{{ url_for('self_service.attendance') }}" class="nav-item {% if request.endpoint == 'self_service.attendance' %}active{% endif %}">
+      <i class="fa fa-clock"></i><span>My Attendance</span>
+    </a>
+    <a href="{{ url_for('self_service.leaves') }}" class="nav-item {% if request.endpoint == 'self_service.leaves' %}active{% endif %}">
+      <i class="fa fa-calendar-minus"></i><span>My Leaves</span>
+    </a>
+    <a href="{{ url_for('self_service.payslips') }}" class="nav-item {% if request.endpoint == 'self_service.payslips' %}active{% endif %}">
+      <i class="fa fa-file-invoice-dollar"></i><span>My Payslips</span>
+    </a>
+    {% endif %}
+
     <div class="nav-section">Account</div>
     <a href="{{ url_for('auth.change_password') }}" class="nav-item {% if request.endpoint == 'auth.change_password' %}active{% endif %}">
       <i class="fa fa-key"></i><span>Change Password</span>
@@ -58,7 +120,6 @@
   </nav>
 </aside>
 
-<!-- Main Content -->
 <div class="main-wrapper">
   <header class="topbar">
     <button class="sidebar-toggle-mobile" id="sidebarToggleMobile"><i class="fa fa-bars"></i></button>
@@ -66,7 +127,7 @@
     <div class="topbar-user">
       <i class="fa fa-circle-user"></i>
       <span>{{ current_user.full_name }}</span>
-      {% if current_user.is_admin %}<span class="badge badge-admin">Admin</span>{% endif %}
+      <span class="badge badge-role-{{ current_user.role }}">{{ current_user.role.replace('_', ' ').title() }}</span>
     </div>
   </header>
 
@@ -84,15 +145,11 @@
         </div>
       {% endif %}
     {% endwith %}
-
     {% block content %}{% endblock %}
   </main>
 </div>
 
-{% else %}
-  {% block auth_content %}{% endblock %}
-{% endif %}
-
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

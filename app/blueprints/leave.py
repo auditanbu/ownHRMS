@@ -1,6 +1,7 @@
 from datetime import datetime, date
 from flask import Blueprint, render_template, redirect, url_for, flash, request
-from flask_login import login_required, current_user
+from flask_login import current_user
+from app.utils.decorators import hr_required, manager_or_above
 from app.models import LeaveRequest, LeaveType, Employee
 from app import db
 
@@ -22,20 +23,25 @@ def _seed_leave_types():
 
 
 @leave_bp.route('/')
-@login_required
+@manager_or_above
 def index():
     _seed_leave_types()
     status = request.args.get('status', '')
     emp_id = request.args.get('employee_id', type=int)
 
-    q = LeaveRequest.query
+    q = LeaveRequest.query.join(Employee)
+    if not current_user.is_super_admin and current_user.company_id:
+        q = q.filter(Employee.company_id == current_user.company_id)
     if status:
-        q = q.filter_by(status=status)
+        q = q.filter(LeaveRequest.status == status)
     if emp_id:
-        q = q.filter_by(employee_id=emp_id)
+        q = q.filter(LeaveRequest.employee_id == emp_id)
 
     requests = q.order_by(LeaveRequest.applied_on.desc()).all()
-    employees = Employee.query.filter_by(status='active').order_by(Employee.first_name).all()
+    emp_q = Employee.query.filter_by(status='active')
+    if not current_user.is_super_admin and current_user.company_id:
+        emp_q = emp_q.filter_by(company_id=current_user.company_id)
+    employees = emp_q.order_by(Employee.first_name).all()
     leave_types = LeaveType.query.all()
 
     return render_template('leave/index.html', requests=requests,
@@ -44,7 +50,7 @@ def index():
 
 
 @leave_bp.route('/new', methods=['GET', 'POST'])
-@login_required
+@hr_required
 def new():
     _seed_leave_types()
     employees = Employee.query.filter_by(status='active').order_by(Employee.first_name).all()
@@ -76,7 +82,7 @@ def new():
 
 
 @leave_bp.route('/<int:id>/review', methods=['POST'])
-@login_required
+@manager_or_above
 def review(id):
     lr = LeaveRequest.query.get_or_404(id)
     action = request.form.get('action')
@@ -93,7 +99,7 @@ def review(id):
 
 
 @leave_bp.route('/<int:id>/delete', methods=['POST'])
-@login_required
+@hr_required
 def delete(id):
     lr = LeaveRequest.query.get_or_404(id)
     db.session.delete(lr)
@@ -103,7 +109,7 @@ def delete(id):
 
 
 @leave_bp.route('/types')
-@login_required
+@hr_required
 def types():
     _seed_leave_types()
     leave_types = LeaveType.query.all()
@@ -111,7 +117,7 @@ def types():
 
 
 @leave_bp.route('/types/new', methods=['POST'])
-@login_required
+@hr_required
 def new_type():
     name = request.form.get('name', '').strip()
     days = request.form.get('days_allowed', 0, type=int)

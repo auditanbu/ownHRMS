@@ -1,0 +1,62 @@
+{% extends 'self_service/base.html' %}
+{% block title %}My Leave{% endblock %}
+{% block page_title %}My Leave{% endblock %}
+
+{% block content %}
+<div class="dashboard-row">
+  <!-- Apply Leave -->
+  <div class="card" style="max-width:400px;flex-shrink:0;">
+    <div class="card-header"><h3><i class="fa fa-calendar-plus"></i> Apply for Leave</h3></div>
+    <form method="POST" action="{{ url_for('self_service.apply_leave') }}" class="card-body">
+      <div class="form-group">
+        <label>Leave Type *</label>
+        <select name="leave_type_id" class="form-control" required>
+          <option value="">— Select —</option>
+          {% for lt in leave_types %}
+            <option value="{{ lt.id }}">{{ lt.name }} ({{ lt.days_allowed }}d/yr)</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Start Date *</label>
+        <input type="date" name="start_date" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label>End Date *</label>
+        <input type="date" name="end_date" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label>Reason</label>
+        <textarea name="reason" class="form-control" rows="3" placeholder="Optional reason…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block"><i class="fa fa-paper-plane"></i> Submit Request</button>
+    </form>
+  </div>
+
+  <!-- Leave History -->
+  <div class="card flex-1">
+    <div class="card-header"><h3><i class="fa fa-history"></i> Leave History</h3></div>
+    <div class="card-body p0">
+      {% if requests %}
+      <table class="table">
+        <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th>Note</th></tr></thead>
+        <tbody>
+          {% for lr in requests %}
+          <tr>
+            <td>{{ lr.leave_type.name }}</td>
+            <td>{{ lr.start_date.strftime('%b %d, %Y') }}</td>
+            <td>{{ lr.end_date.strftime('%b %d, %Y') }}</td>
+            <td>{{ lr.days_requested }}</td>
+            <td><span class="badge badge-{{ 'warning' if lr.status=='pending' else ('success' if lr.status=='approved' else 'danger') }}">{{ lr.status.title() }}</span></td>
+            <td><small class="text-muted">{{ lr.review_note or '' }}</small></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <div class="empty-state"><i class="fa fa-calendar"></i><p>No leave requests yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

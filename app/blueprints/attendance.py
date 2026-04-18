@@ -1,14 +1,15 @@
 from datetime import date, datetime, time
 from flask import Blueprint, render_template, redirect, url_for, flash, request
-from flask_login import login_required
+from flask_login import current_user
 from app.models import Attendance, Employee
+from app.utils.decorators import manager_or_above, hr_required
 from app import db
 
 attendance_bp = Blueprint('attendance', __name__, url_prefix='/attendance')
 
 
 @attendance_bp.route('/')
-@login_required
+@hr_required
 def index():
     selected_date = request.args.get('date', date.today().isoformat())
     try:
@@ -19,6 +20,8 @@ def index():
     dept_id = request.args.get('department', type=int)
 
     emp_q = Employee.query.filter_by(status='active')
+    if not current_user.is_super_admin and current_user.company_id:
+        emp_q = emp_q.filter_by(company_id=current_user.company_id)
     if dept_id:
         emp_q = emp_q.filter_by(department_id=dept_id)
     employees = emp_q.order_by(Employee.first_name).all()
@@ -38,7 +41,7 @@ def index():
 
 
 @attendance_bp.route('/mark', methods=['POST'])
-@login_required
+@hr_required
 def mark():
     selected_date_str = request.form.get('date', date.today().isoformat())
     selected_date = date.fromisoformat(selected_date_str)
@@ -77,22 +80,28 @@ def mark():
 
 
 @attendance_bp.route('/report')
-@login_required
+@manager_or_above
 def report():
     today = date.today()
     month = request.args.get('month', today.month, type=int)
     year = request.args.get('year', today.year, type=int)
     emp_id = request.args.get('employee_id', type=int)
 
-    q = Attendance.query.filter(
+    emp_filter = Employee.query.filter_by(status='active')
+    if not current_user.is_super_admin and current_user.company_id:
+        emp_filter = emp_filter.filter_by(company_id=current_user.company_id)
+
+    q = Attendance.query.join(Employee).filter(
         db.extract('month', Attendance.date) == month,
         db.extract('year', Attendance.date) == year,
     )
+    if not current_user.is_super_admin and current_user.company_id:
+        q = q.filter(Employee.company_id == current_user.company_id)
     if emp_id:
-        q = q.filter_by(employee_id=emp_id)
+        q = q.filter(Attendance.employee_id == emp_id)
 
     records = q.order_by(Attendance.date, Attendance.employee_id).all()
-    employees = Employee.query.filter_by(status='active').order_by(Employee.first_name).all()
+    employees = emp_filter.order_by(Employee.first_name).all()
 
     summary = {}
     for r in records:

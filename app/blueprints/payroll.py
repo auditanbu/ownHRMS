@@ -1,6 +1,8 @@
 from datetime import date
 from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask_login import current_user
 from flask_login import login_required
+from app.utils.decorators import hr_required
 from app.models import PayrollRecord, Employee
 from app import db
 
@@ -8,7 +10,7 @@ payroll_bp = Blueprint('payroll', __name__, url_prefix='/payroll')
 
 
 @payroll_bp.route('/')
-@login_required
+@hr_required
 def index():
     today = date.today()
     month = request.args.get('month', today.month, type=int)
@@ -28,12 +30,15 @@ def index():
 
 
 @payroll_bp.route('/generate', methods=['POST'])
-@login_required
+@hr_required
 def generate():
     month = request.form.get('month', type=int)
     year = request.form.get('year', type=int)
 
-    employees = Employee.query.filter_by(status='active').all()
+    emp_q = Employee.query.filter_by(status='active')
+    if not current_user.is_super_admin and current_user.company_id:
+        emp_q = emp_q.filter_by(company_id=current_user.company_id)
+    employees = emp_q.all()
     created = 0
     for emp in employees:
         existing = PayrollRecord.query.filter_by(
@@ -62,7 +67,7 @@ def generate():
 
 
 @payroll_bp.route('/<int:id>/edit', methods=['GET', 'POST'])
-@login_required
+@hr_required
 def edit(id):
     record = PayrollRecord.query.get_or_404(id)
     if request.method == 'POST':
@@ -79,7 +84,7 @@ def edit(id):
 
 
 @payroll_bp.route('/bulk-action', methods=['POST'])
-@login_required
+@hr_required
 def bulk_action():
     action = request.form.get('action')
     month = request.form.get('month', type=int)
@@ -104,4 +109,9 @@ def bulk_action():
 @login_required
 def slip(id):
     record = PayrollRecord.query.get_or_404(id)
+    # Employees can only see their own slip
+    if current_user.role == 'employee':
+        if not current_user.employee_id or current_user.employee_id != record.employee_id:
+            from flask import abort
+            abort(403)
     return render_template('payroll/slip.html', record=record)

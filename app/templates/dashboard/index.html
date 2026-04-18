@@ -3,12 +3,21 @@
 {% block page_title %}Dashboard{% endblock %}
 
 {% block content %}
-<div class="stats-grid">
+<div class="stats-grid" style="{% if company_count is not none %}grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));{% endif %}">
+  {% if company_count is not none %}
+  <div class="stat-card stat-blue">
+    <div class="stat-icon"><i class="fa fa-building"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ company_count }}</div>
+      <div class="stat-label">Companies</div>
+    </div>
+  </div>
+  {% endif %}
   <div class="stat-card stat-blue">
     <div class="stat-icon"><i class="fa fa-users"></i></div>
     <div class="stat-info">
       <div class="stat-value">{{ total_employees }}</div>
-      <div class="stat-label">Total Employees</div>
+      <div class="stat-label">Active Employees</div>
     </div>
   </div>
   <div class="stat-card stat-green">

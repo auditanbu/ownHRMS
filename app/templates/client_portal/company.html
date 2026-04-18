@@ -1,0 +1,45 @@
+{% extends 'client_portal/base.html' %}
+{% block title %}Company Profile{% endblock %}
+{% block page_title %}Company Profile{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><h3><i class="fa fa-building"></i> {{ company.name }}</h3></div>
+  <div class="card-body">
+    <div class="form-grid">
+      {% set fields = [('Industry', company.industry), ('Registration No.', company.registration_no),
+                       ('Tax ID', company.tax_id), ('Email', company.email),
+                       ('Phone', company.phone), ('Website', company.website)] %}
+      {% for label, val in fields %}
+      <div>
+        <label class="text-muted" style="font-size:12px;display:block;margin-bottom:4px;">{{ label }}</label>
+        <strong>{{ val or '—' }}</strong>
+      </div>
+      {% endfor %}
+      <div class="form-full">
+        <label class="text-muted" style="font-size:12px;display:block;margin-bottom:4px;">Address</label>
+        <strong>{{ company.address or '—' }}</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3><i class="fa fa-sitemap"></i> Departments</h3></div>
+  <div class="card-body p0">
+    <table class="table">
+      <thead><tr><th>Department</th><th>Employees</th></tr></thead>
+      <tbody>
+        {% for dept in company.departments %}
+        <tr>
+          <td>{{ dept.name }}</td>
+          <td>{{ dept.employees.count() }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2"><div class="empty-state" style="padding:20px;"><i class="fa fa-sitemap"></i> No departments.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

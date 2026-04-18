@@ -10,18 +10,27 @@
   <div class="card-body">
     <form method="POST" action="{{ url_for('employees.new_department') }}" class="inline-add-form">
       <input type="text" name="name" class="form-control" placeholder="New department name…" required />
+      {% if current_user.is_super_admin %}
+      <select name="company_id" class="form-control">
+        <option value="">— No Company —</option>
+        {% for co in companies %}
+          <option value="{{ co.id }}">{{ co.name }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
       <button type="submit" class="btn btn-primary"><i class="fa fa-plus"></i> Add</button>
     </form>
   </div>
   <div class="card-body p0">
     <table class="table">
       <thead>
-        <tr><th>Department</th><th>Employees</th><th>Actions</th></tr>
+        <tr><th>Department</th>{% if current_user.is_super_admin %}<th>Company</th>{% endif %}<th>Employees</th><th>Actions</th></tr>
       </thead>
       <tbody>
         {% for d in departments %}
         <tr>
           <td><strong>{{ d.name }}</strong></td>
+          {% if current_user.is_super_admin %}<td>{{ d.company.name if d.company else '—' }}</td>{% endif %}
           <td>{{ d.employees.count() }}</td>
           <td>
             <form method="POST" action="{{ url_for('employees.delete_department', id=d.id) }}" onsubmit="return confirm('Delete {{ d.name }}?')">

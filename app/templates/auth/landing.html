@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OwnHRMS — Welcome</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .landing-page { min-height: 100vh; background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0f172a 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; }
+    .landing-logo { text-align: center; margin-bottom: 48px; }
+    .landing-logo i { font-size: 52px; color: #3b82f6; margin-bottom: 16px; display: block; }
+    .landing-logo h1 { font-size: 36px; font-weight: 800; color: #f8fafc; letter-spacing: -1px; }
+    .landing-logo p { color: #94a3b8; font-size: 16px; margin-top: 8px; }
+    .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; max-width: 700px; }
+    .portal-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 40px 32px; text-align: center; text-decoration: none; color: #f1f5f9; transition: all 0.25s; }
+    .portal-card:hover { background: rgba(255,255,255,0.1); border-color: #3b82f6; transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .portal-card .icon { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 20px; }
+    .portal-card.staff .icon { background: linear-gradient(135deg, #3b82f6, #6366f1); }
+    .portal-card.client .icon { background: linear-gradient(135deg, #10b981, #14b8a6); }
+    .portal-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .portal-card p { font-size: 14px; color: #94a3b8; line-height: 1.6; }
+    .portal-card .arrow { display: inline-flex; align-items: center; gap: 6px; margin-top: 20px; font-size: 14px; font-weight: 600; color: #60a5fa; }
+    .roles-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
+    .role-tag { background: rgba(255,255,255,0.1); padding: 3px 10px; border-radius: 20px; font-size: 11px; color: #cbd5e1; }
+    @media (max-width: 600px) { .portal-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="landing-page">
+  <div class="landing-logo">
+    <i class="fa-solid fa-building-user"></i>
+    <h1>OwnHRMS</h1>
+    <p>Human Resource Management System</p>
+  </div>
+
+  <div class="portal-grid">
+    <a href="{{ url_for('auth.staff_login') }}" class="portal-card staff">
+      <div class="icon"><i class="fa fa-user-tie"></i></div>
+      <h2>Employee Portal</h2>
+      <p>For internal staff — HR managers, managers and employees of all companies.</p>
+      <div class="roles-list">
+        <span class="role-tag">Super Admin</span>
+        <span class="role-tag">HR Manager</span>
+        <span class="role-tag">Manager</span>
+        <span class="role-tag">Employee</span>
+      </div>
+      <div class="arrow">Sign in <i class="fa fa-arrow-right"></i></div>
+    </a>
+
+    <a href="{{ url_for('auth.client_login') }}" class="portal-card client">
+      <div class="icon"><i class="fa fa-handshake"></i></div>
+      <h2>Client Portal</h2>
+      <p>For company clients — view your company details, employee directory and status.</p>
+      <div class="roles-list">
+        <span class="role-tag">Company Client</span>
+        <span class="role-tag">Company Contact</span>
+      </div>
+      <div class="arrow">Sign in <i class="fa fa-arrow-right"></i></div>
+    </a>
+  </div>
+</div>
+</body>
+</html>

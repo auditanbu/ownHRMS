@@ -1,0 +1,99 @@
+{% extends 'self_service/base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block page_title %}Welcome, {{ emp.first_name }}{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <div class="stat-icon"><i class="fa fa-id-badge"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ emp.employee_id }}</div>
+      <div class="stat-label">Employee ID</div>
+    </div>
+  </div>
+  <div class="stat-card {{ 'stat-green' if today_att and today_att.status == 'present' else ('stat-yellow' if today_att and today_att.status == 'late' else 'stat-red') }}">
+    <div class="stat-icon"><i class="fa fa-clock"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ today_att.status.title() if today_att else 'Not Marked' }}</div>
+      <div class="stat-label">Today's Status</div>
+    </div>
+  </div>
+  <div class="stat-card stat-purple">
+    <div class="stat-icon"><i class="fa fa-calendar-minus"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ pending_leaves }}</div>
+      <div class="stat-label">Pending Leaves</div>
+    </div>
+  </div>
+  <div class="stat-card stat-teal">
+    <div class="stat-icon"><i class="fa fa-money-bill-wave"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{% if latest_payslip %}${{ "{:,.0f}".format(latest_payslip.net_salary) }}{% else %}—{% endif %}</div>
+      <div class="stat-label">Last Net Salary</div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-row">
+  <div class="card flex-1">
+    <div class="card-header"><h3><i class="fa fa-id-card"></i> My Info</h3></div>
+    <div class="card-body">
+      <div class="profile-meta">
+        <div><i class="fa fa-building"></i> {{ emp.company.name if emp.company else '—' }}</div>
+        <div><i class="fa fa-sitemap"></i> {{ emp.department.name if emp.department else '—' }}</div>
+        <div><i class="fa fa-briefcase"></i> {{ emp.role.name if emp.role else '—' }}</div>
+        <div><i class="fa fa-envelope"></i> {{ emp.email }}</div>
+        <div><i class="fa fa-calendar"></i> Joined: {{ emp.date_joined.strftime('%b %d, %Y') if emp.date_joined else '—' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card flex-2">
+    <div class="card-header">
+      <h3><i class="fa fa-clock"></i> Recent Attendance</h3>
+      <a href="{{ url_for('self_service.attendance') }}" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="card-body p0">
+      {% if recent_attendance %}
+      <table class="table table-compact">
+        <thead><tr><th>Date</th><th>Status</th><th>In</th><th>Out</th><th>Hours</th></tr></thead>
+        <tbody>
+          {% for a in recent_attendance %}
+          <tr>
+            <td>{{ a.date.strftime('%a, %b %d') }}</td>
+            <td><span class="badge badge-{{ 'success' if a.status=='present' else ('warning' if a.status=='late' else ('info' if a.status=='half-day' else 'danger')) }}">{{ a.status.title() }}</span></td>
+            <td>{{ a.check_in.strftime('%H:%M') if a.check_in else '—' }}</td>
+            <td>{{ a.check_out.strftime('%H:%M') if a.check_out else '—' }}</td>
+            <td>{{ a.hours_worked }}h</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <div class="empty-state"><i class="fa fa-clock"></i><p>No attendance records yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-row">
+  <div class="card flex-1">
+    <div class="card-header">
+      <h3><i class="fa fa-bolt"></i> Quick Actions</h3>
+    </div>
+    <div class="card-body">
+      <div class="quick-actions" style="grid-template-columns: repeat(3, 1fr);">
+        <a href="{{ url_for('self_service.profile') }}" class="quick-action">
+          <i class="fa fa-id-card"></i><span>My Profile</span>
+        </a>
+        <a href="{{ url_for('self_service.leaves') }}" class="quick-action">
+          <i class="fa fa-calendar-plus"></i><span>Apply Leave</span>
+        </a>
+        <a href="{{ url_for('self_service.payslips') }}" class="quick-action">
+          <i class="fa fa-file-invoice"></i><span>Payslips</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

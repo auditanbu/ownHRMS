@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% set role_colors = {'super_admin': 'danger', 'hr_manager': 'purple', 'manager': 'warning', 'employee': 'info', 'client': 'success'} %}
+
+{% block content %}
+<div class="page-actions">
+  <a href="{{ url_for('users.new') }}" class="btn btn-primary"><i class="fa fa-user-plus"></i> Add User</a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fa fa-users-gear"></i> All Users</h3>
+    <form method="GET" class="filter-form">
+      <select name="user_type" class="form-control">
+        <option value="">All Types</option>
+        <option value="staff" {% if utype_filter=='staff' %}selected{% endif %}>Staff</option>
+        <option value="client" {% if utype_filter=='client' %}selected{% endif %}>Client</option>
+      </select>
+      <select name="role" class="form-control">
+        <option value="">All Roles</option>
+        {% for val, label in staff_roles %}
+          <option value="{{ val }}" {% if role_filter==val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+        <option value="client" {% if role_filter=='client' %}selected{% endif %}>Client</option>
+      </select>
+      <button type="submit" class="btn btn-secondary"><i class="fa fa-filter"></i></button>
+    </form>
+  </div>
+  <div class="card-body p0">
+    {% if users %}
+    <table class="table">
+      <thead>
+        <tr><th>User</th><th>Type</th><th>Role</th><th>Company</th><th>Status</th><th>Last Login</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr class="{{ '' if u.is_active else 'text-muted' }}">
+          <td>
+            <div class="emp-cell">
+              <div class="avatar" style="background:{% if u.role=='super_admin' %}linear-gradient(135deg,#ef4444,#dc2626){% elif u.role=='hr_manager' %}linear-gradient(135deg,#8b5cf6,#6d28d9){% elif u.role=='client' %}linear-gradient(135deg,#10b981,#059669){% else %}linear-gradient(135deg,#3b82f6,#2563eb){% endif %}">
+                {{ u.full_name[0] }}
+              </div>
+              <div>
+                <strong>{{ u.full_name }}</strong><br>
+                <small class="text-muted">{{ u.username }} · {{ u.email }}</small>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="badge badge-{{ 'info' if u.user_type=='staff' else 'success' }}">{{ u.user_type.title() }}</span>
+          </td>
+          <td>
+            <span class="badge badge-{{ role_colors.get(u.role, 'gray') }}">{{ u.role.replace('_', ' ').title() }}</span>
+          </td>
+          <td>{{ u.company.name if u.company else '—' }}</td>
+          <td>
+            <span class="badge badge-{{ 'success' if u.is_active else 'danger' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span>
+          </td>
+          <td><small>{{ u.last_login.strftime('%b %d, %Y') if u.last_login else 'Never' }}</small></td>
+          <td class="actions-cell">
+            <a href="{{ url_for('users.edit', id=u.id) }}" class="btn btn-sm btn-outline"><i class="fa fa-pen"></i></a>
+            <form method="POST" action="{{ url_for('users.toggle_active', id=u.id) }}" class="inline-form">
+              <button class="btn btn-sm btn-outline" title="{{ 'Deactivate' if u.is_active else 'Activate' }}">
+                <i class="fa {{ 'fa-toggle-on' if u.is_active else 'fa-toggle-off' }}"></i>
+              </button>
+            </form>
+            {% if u.role != 'super_admin' %}
+            <form method="POST" action="{{ url_for('users.delete', id=u.id) }}" class="inline-form" onsubmit="return confirm('Delete user {{ u.username }}?')">
+              <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state"><i class="fa fa-users-gear"></i><p>No users found.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

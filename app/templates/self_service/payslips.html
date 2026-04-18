@@ -1,0 +1,36 @@
+{% extends 'self_service/base.html' %}
+{% block title %}My Payslips{% endblock %}
+{% block page_title %}My Payslips{% endblock %}
+
+{% set month_names = ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><h3><i class="fa fa-file-invoice-dollar"></i> Payslip History</h3></div>
+  <div class="card-body p0">
+    {% if records %}
+    <table class="table">
+      <thead>
+        <tr><th>Period</th><th class="text-right">Basic</th><th class="text-right">Allowances</th><th class="text-right">Deductions</th><th class="text-right">Tax</th><th class="text-right">Net</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td><strong>{{ month_names[r.month-1] }} {{ r.year }}</strong></td>
+          <td class="text-right">${{ "{:,.2f}".format(r.basic_salary) }}</td>
+          <td class="text-right text-green">+${{ "{:,.2f}".format(r.allowances) }}</td>
+          <td class="text-right text-orange">-${{ "{:,.2f}".format(r.deductions) }}</td>
+          <td class="text-right text-red">-${{ "{:,.2f}".format(r.tax) }}</td>
+          <td class="text-right"><strong>${{ "{:,.2f}".format(r.net_salary) }}</strong></td>
+          <td><span class="badge badge-{{ 'secondary' if r.status=='draft' else ('warning' if r.status=='processed' else 'success') }}">{{ r.status.title() }}</span></td>
+          <td><a href="{{ url_for('payroll.slip', id=r.id) }}" class="btn btn-sm btn-outline" target="_blank"><i class="fa fa-file-pdf"></i> View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state"><i class="fa fa-file-invoice-dollar"></i><p>No payslips available yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

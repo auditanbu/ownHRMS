@@ -1,0 +1,112 @@
+{% extends 'client_portal/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <div class="stat-icon"><i class="fa fa-users"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ emp_count }}</div>
+      <div class="stat-label">Active Employees</div>
+    </div>
+  </div>
+  <div class="stat-card stat-green">
+    <div class="stat-icon"><i class="fa fa-user-check"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ present_today }}</div>
+      <div class="stat-label">Present Today</div>
+    </div>
+  </div>
+  <div class="stat-card stat-purple">
+    <div class="stat-icon"><i class="fa fa-sitemap"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ dept_count }}</div>
+      <div class="stat-label">Departments</div>
+    </div>
+  </div>
+  <div class="stat-card stat-yellow">
+    <div class="stat-icon"><i class="fa fa-calendar-minus"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ pending_leaves }}</div>
+      <div class="stat-label">Pending Leaves</div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-row">
+  <div class="card flex-1">
+    <div class="card-header">
+      <h3><i class="fa fa-building"></i> {{ company.name }}</h3>
+      <a href="{{ url_for('client_portal.company_profile') }}" class="btn btn-sm btn-outline">View Profile</a>
+    </div>
+    <div class="card-body">
+      <div class="profile-meta">
+        <div><i class="fa fa-industry"></i> {{ company.industry or '—' }}</div>
+        <div><i class="fa fa-envelope"></i> {{ company.email or '—' }}</div>
+        <div><i class="fa fa-phone"></i> {{ company.phone or '—' }}</div>
+        <div><i class="fa fa-globe"></i> {{ company.website or '—' }}</div>
+        <div>
+          <i class="fa fa-circle-check"></i>
+          <span class="badge badge-{{ 'success' if company.status == 'active' else 'danger' }}">{{ company.status.title() }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card flex-1">
+    <div class="card-header">
+      <h3><i class="fa fa-user-plus"></i> Recent Employees</h3>
+      <a href="{{ url_for('client_portal.employees') }}" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="card-body p0">
+      {% if recent_employees %}
+      <table class="table table-compact">
+        <tbody>
+          {% for emp in recent_employees %}
+          <tr>
+            <td>
+              <div class="emp-cell">
+                <div class="avatar">{{ emp.first_name[0] }}{{ emp.last_name[0] }}</div>
+                <div>
+                  <strong>{{ emp.full_name }}</strong><br>
+                  <small class="text-muted">{{ emp.department.name if emp.department else '—' }}</small>
+                </div>
+              </div>
+            </td>
+            <td><small class="text-muted">Joined {{ emp.date_joined.strftime('%b %Y') if emp.date_joined else '—' }}</small></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <div class="empty-state"><i class="fa fa-users"></i><p>No employees yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3><i class="fa fa-circle-info"></i> Your Contact Info</h3></div>
+  <div class="card-body">
+    <div class="form-grid">
+      <div>
+        <label class="text-muted" style="font-size:12px;display:block;margin-bottom:4px;">Contact Name</label>
+        <strong>{{ cli.contact_name or current_user.full_name }}</strong>
+      </div>
+      <div>
+        <label class="text-muted" style="font-size:12px;display:block;margin-bottom:4px;">Position</label>
+        <strong>{{ cli.position or '—' }}</strong>
+      </div>
+      <div>
+        <label class="text-muted" style="font-size:12px;display:block;margin-bottom:4px;">Email</label>
+        <strong>{{ current_user.email }}</strong>
+      </div>
+      <div>
+        <label class="text-muted" style="font-size:12px;display:block;margin-bottom:4px;">Phone</label>
+        <strong>{{ cli.phone or '—' }}</strong>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

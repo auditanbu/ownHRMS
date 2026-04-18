@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}My Portal{% endblock %} | OwnHRMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root { --portal-color: #8b5cf6; }
+    .sidebar { background: #2d1b69; }
+    .sidebar-header { border-color: #3d2b79; }
+    .logo i { color: #8b5cf6; }
+    .nav-item.active { background: #8b5cf6; }
+    .nav-item:hover { background: #3d2b79; }
+    .sidebar-role { border-color: #3d2b79; }
+    .sidebar-role i { color: #8b5cf6; }
+  </style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <i class="fa-solid fa-id-card-clip"></i>
+      <span>My Portal</span>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle"><i class="fa fa-bars"></i></button>
+  </div>
+
+  <div class="sidebar-role">
+    <i class="fa fa-user"></i>
+    <span>{{ current_user.full_name }}</span>
+    {% if current_user.company %}<small class="sidebar-company">{{ current_user.company.name }}</small>{% endif %}
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('self_service.dashboard') }}" class="nav-item {% if request.endpoint == 'self_service.dashboard' %}active{% endif %}">
+      <i class="fa fa-gauge"></i><span>My Dashboard</span>
+    </a>
+    <div class="nav-section">Self Service</div>
+    <a href="{{ url_for('self_service.profile') }}" class="nav-item {% if request.endpoint == 'self_service.profile' %}active{% endif %}">
+      <i class="fa fa-id-card"></i><span>My Profile</span>
+    </a>
+    <a href="{{ url_for('self_service.attendance') }}" class="nav-item {% if request.endpoint == 'self_service.attendance' %}active{% endif %}">
+      <i class="fa fa-clock"></i><span>My Attendance</span>
+    </a>
+    <a href="{{ url_for('self_service.leaves') }}" class="nav-item {% if request.endpoint == 'self_service.leaves' %}active{% endif %}">
+      <i class="fa fa-calendar-minus"></i><span>My Leave</span>
+    </a>
+    <a href="{{ url_for('self_service.payslips') }}" class="nav-item {% if request.endpoint == 'self_service.payslips' %}active{% endif %}">
+      <i class="fa fa-file-invoice-dollar"></i><span>My Payslips</span>
+    </a>
+    <div class="nav-section">Account</div>
+    <a href="{{ url_for('auth.change_password') }}" class="nav-item">
+      <i class="fa fa-key"></i><span>Change Password</span>
+    </a>
+    <a href="{{ url_for('auth.logout') }}" class="nav-item">
+      <i class="fa fa-right-from-bracket"></i><span>Logout</span>
+    </a>
+  </nav>
+</aside>
+
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="sidebar-toggle-mobile" id="sidebarToggleMobile"><i class="fa fa-bars"></i></button>
+    <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+    <div class="topbar-user">
+      <i class="fa fa-circle-user" style="color:#8b5cf6;"></i>
+      <span>{{ current_user.full_name }}</span>
+      <span class="badge badge-purple">Employee</span>
+    </div>
+  </header>
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <i class="fa fa-info-circle"></i> {{ message }}
+              <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

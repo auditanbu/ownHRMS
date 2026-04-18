@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Login — OwnHRMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .auth-card { background: #fff; border-radius: 20px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 24px 48px rgba(0,0,0,0.4); }
+    .auth-back { display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 13px; margin-bottom: 24px; text-decoration: none; }
+    .auth-back:hover { color: #3b82f6; }
+    .auth-logo { text-align: center; margin-bottom: 28px; }
+    .auth-logo .portal-badge { display: inline-flex; align-items: center; gap: 8px; background: #eff6ff; color: #3b82f6; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+    .auth-logo h2 { font-size: 22px; font-weight: 700; }
+    .auth-logo p { color: #64748b; font-size: 13px; margin-top: 4px; }
+    .hint-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px; font-size: 12px; color: #64748b; margin-top: 20px; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="auth-card">
+  <a href="{{ url_for('auth.landing') }}" class="auth-back"><i class="fa fa-arrow-left"></i> Back to portal selection</a>
+
+  <div class="auth-logo">
+    <div class="portal-badge"><i class="fa fa-user-tie"></i> Employee Portal</div>
+    <h2>Staff Sign In</h2>
+    <p>Enter your credentials to access the HRMS</p>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-danger"><i class="fa fa-circle-exclamation"></i> {{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('auth.staff_login') }}">
+    <div class="form-group">
+      <label>Username or Email</label>
+      <div class="input-icon">
+        <i class="fa fa-user"></i>
+        <input type="text" name="username" class="form-control" placeholder="Enter username or email" required autofocus />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-icon">
+        <i class="fa fa-lock"></i>
+        <input type="password" name="password" class="form-control" placeholder="Enter password" required />
+      </div>
+    </div>
+    <div class="form-group form-check">
+      <input type="checkbox" id="remember" name="remember" />
+      <label for="remember">Keep me signed in</label>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">
+      <i class="fa fa-right-to-bracket"></i> Sign In
+    </button>
+  </form>
+
+  <div class="hint-box">
+    <strong>Default admin:</strong> admin / admin123<br>
+    Contact your HR administrator for your credentials.
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Companies{% endblock %}
+{% block page_title %}Companies{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+  <a href="{{ url_for('companies.new') }}" class="btn btn-primary"><i class="fa fa-plus"></i> Add Company</a>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3><i class="fa fa-building"></i> All Companies ({{ companies|length }})</h3></div>
+  <div class="card-body p0">
+    {% if companies %}
+    <table class="table">
+      <thead>
+        <tr><th>Company</th><th>Industry</th><th>Employees</th><th>Clients</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for co in companies %}
+        <tr>
+          <td>
+            <strong>{{ co.name }}</strong><br>
+            <small class="text-muted">{{ co.email or '' }}</small>
+          </td>
+          <td>{{ co.industry or '—' }}</td>
+          <td><span class="badge badge-info">{{ co.employees.count() }}</span></td>
+          <td><span class="badge badge-gray">{{ co.clients.count() }}</span></td>
+          <td>
+            <span class="badge badge-{{ 'success' if co.status == 'active' else 'danger' }}">{{ co.status.title() }}</span>
+          </td>
+          <td class="actions-cell">
+            <a href="{{ url_for('companies.detail', id=co.id) }}" class="btn btn-sm btn-outline"><i class="fa fa-eye"></i></a>
+            <a href="{{ url_for('companies.edit', id=co.id) }}" class="btn btn-sm btn-outline"><i class="fa fa-pen"></i></a>
+            <form method="POST" action="{{ url_for('companies.delete', id=co.id) }}" class="inline-form" onsubmit="return confirm('Delete {{ co.name }}?')">
+              <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <i class="fa fa-building"></i>
+        <p>No companies added yet.</p>
+        <a href="{{ url_for('companies.new') }}" class="btn btn-primary">Add First Company</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

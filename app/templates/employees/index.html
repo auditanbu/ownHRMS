@@ -14,6 +14,14 @@
     <h3>Employee Directory</h3>
     <form method="GET" class="filter-form">
       <input type="text" name="search" value="{{ search }}" placeholder="Search name, ID, email…" class="form-control" />
+      {% if current_user.is_super_admin %}
+      <select name="company_id" class="form-control">
+        <option value="">All Companies</option>
+        {% for co in companies %}
+          <option value="{{ co.id }}" {% if company_id == co.id %}selected{% endif %}>{{ co.name }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
       <select name="department" class="form-control">
         <option value="">All Departments</option>
         {% for d in departments %}
@@ -36,6 +44,7 @@
         <tr>
           <th>ID</th>
           <th>Name</th>
+          {% if current_user.is_super_admin %}<th>Company</th>{% endif %}
           <th>Department</th>
           <th>Role</th>
           <th>Email</th>
@@ -56,6 +65,7 @@
               </div>
             </div>
           </td>
+          {% if current_user.is_super_admin %}<td>{{ emp.company.name if emp.company else '—' }}</td>{% endif %}
           <td>{{ emp.department.name if emp.department else '—' }}</td>
           <td>{{ emp.role.name if emp.role else '—' }}</td>
           <td>{{ emp.email }}</td>

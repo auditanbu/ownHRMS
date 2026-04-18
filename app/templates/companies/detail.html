@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}{{ company.name }}{% endblock %}
+{% block page_title %}{{ company.name }}{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+  {% if current_user.role == 'super_admin' %}
+  <a href="{{ url_for('companies.edit', id=company.id) }}" class="btn btn-primary"><i class="fa fa-pen"></i> Edit</a>
+  {% endif %}
+  <a href="{{ url_for('companies.index') }}" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Back</a>
+</div>
+
+<!-- Stats row -->
+<div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:20px;">
+  <div class="stat-card stat-blue">
+    <div class="stat-icon"><i class="fa fa-users"></i></div>
+    <div class="stat-info"><div class="stat-value">{{ emp_count_active }}</div><div class="stat-label">Active Employees</div></div>
+  </div>
+  <div class="stat-card stat-purple">
+    <div class="stat-icon"><i class="fa fa-sitemap"></i></div>
+    <div class="stat-info"><div class="stat-value">{{ departments|length }}</div><div class="stat-label">Departments</div></div>
+  </div>
+  <div class="stat-card stat-teal">
+    <div class="stat-icon"><i class="fa fa-handshake"></i></div>
+    <div class="stat-info"><div class="stat-value">{{ clients|length }}</div><div class="stat-label">Clients</div></div>
+  </div>
+  <div class="stat-card {{ 'stat-green' if company.status == 'active' else 'stat-red' }}">
+    <div class="stat-icon"><i class="fa fa-circle-check"></i></div>
+    <div class="stat-info"><div class="stat-value">{{ company.status.title() }}</div><div class="stat-label">Status</div></div>
+  </div>
+</div>
+
+<div class="dashboard-row">
+  <!-- Company Info -->
+  <div class="card" style="min-width:260px;">
+    <div class="card-header"><h3><i class="fa fa-building"></i> Company Details</h3></div>
+    <div class="card-body">
+      <div class="profile-meta">
+        <div><i class="fa fa-industry"></i> {{ company.industry or '—' }}</div>
+        <div><i class="fa fa-file-contract"></i> Reg: {{ company.registration_no or '—' }}</div>
+        <div><i class="fa fa-receipt"></i> Tax: {{ company.tax_id or '—' }}</div>
+        <div><i class="fa fa-envelope"></i> {{ company.email or '—' }}</div>
+        <div><i class="fa fa-phone"></i> {{ company.phone or '—' }}</div>
+        <div><i class="fa fa-globe"></i> {{ company.website or '—' }}</div>
+        {% if company.address %}
+        <div><i class="fa fa-location-dot"></i> {{ company.address }}</div>
+        {% endif %}
+      </div>
+      {% if company.notes %}
+      <div style="margin-top:12px;padding:10px;background:#f8fafc;border-radius:8px;font-size:13px;color:#475569;">
+        {{ company.notes }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Employees -->
+  <div class="card flex-2">
+    <div class="card-header">
+      <h3><i class="fa fa-users"></i> Employees</h3>
+      {% if current_user.can_manage_hr %}
+      <a href="{{ url_for('employees.new') }}" class="btn btn-sm btn-primary"><i class="fa fa-plus"></i> Add</a>
+      {% endif %}
+    </div>
+    <div class="card-body p0">
+      {% if employees %}
+      <table class="table table-compact">
+        <thead><tr><th>Name</th><th>Department</th><th>Role</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for emp in employees[:10] %}
+          <tr>
+            <td>
+              <div class="emp-cell">
+                <div class="avatar">{{ emp.first_name[0] }}{{ emp.last_name[0] }}</div>
+                <a href="{{ url_for('employees.detail', id=emp.id) }}"><strong>{{ emp.full_name }}</strong></a>
+              </div>
+            </td>
+            <td>{{ emp.department.name if emp.department else '—' }}</td>
+            <td>{{ emp.role.name if emp.role else '—' }}</td>
+            <td><span class="badge badge-{{ 'success' if emp.status=='active' else 'warning' }}">{{ emp.status.title() }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if employees|length > 10 %}
+      <div style="padding:12px;text-align:center;">
+        <a href="{{ url_for('employees.index') }}" class="btn btn-sm btn-outline">View all {{ employees|length }} employees</a>
+      </div>
+      {% endif %}
+      {% else %}
+        <div class="empty-state"><i class="fa fa-users"></i><p>No employees yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Clients & Departments -->
+<div class="dashboard-row">
+  <div class="card flex-1">
+    <div class="card-header">
+      <h3><i class="fa fa-handshake"></i> Client Contacts</h3>
+      {% if current_user.is_super_admin %}
+      <a href="{{ url_for('users.new') }}" class="btn btn-sm btn-outline"><i class="fa fa-plus"></i> Add</a>
+      {% endif %}
+    </div>
+    <div class="card-body p0">
+      {% if clients %}
+      <table class="table table-compact">
+        <thead><tr><th>Name</th><th>Position</th><th>Email</th></tr></thead>
+        <tbody>
+          {% for cli in clients %}
+          <tr>
+            <td><strong>{{ cli.contact_name or cli.user.full_name }}</strong></td>
+            <td>{{ cli.position or '—' }}</td>
+            <td>{{ cli.user.email }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <div class="empty-state"><i class="fa fa-handshake"></i><p>No client contacts.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card flex-1">
+    <div class="card-header"><h3><i class="fa fa-sitemap"></i> Departments</h3></div>
+    <div class="card-body p0">
+      <table class="table table-compact">
+        <thead><tr><th>Department</th><th>Employees</th></tr></thead>
+        <tbody>
+          {% for dept in departments %}
+          <tr><td>{{ dept.name }}</td><td>{{ dept.employees.count() }}</td></tr>
+          {% else %}
+          <tr><td colspan="2"><div class="empty-state" style="padding:16px;">No departments.</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
