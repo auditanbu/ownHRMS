@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Report{% endblock %}
+{% block page_title %}Attendance Report{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fa fa-calendar-check"></i> Monthly Report</h3>
+  </div>
+  <div class="card-body">
+    <form method="GET" class="filter-form">
+      <select name="month" class="form-control">
+        {% for m in range(1, 13) %}
+          <option value="{{ m }}" {% if month == m %}selected{% endif %}>
+            {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1] }}
+          </option>
+        {% endfor %}
+      </select>
+      <select name="year" class="form-control">
+        {% for y in range(2023, 2028) %}
+          <option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+      <select name="employee_id" class="form-control">
+        <option value="">All Employees</option>
+        {% for emp in employees %}
+          <option value="{{ emp.id }}" {% if selected_emp == emp.id %}selected{% endif %}>{{ emp.full_name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary"><i class="fa fa-filter"></i> Filter</button>
+    </form>
+  </div>
+
+  {% if summary %}
+  <div class="card-body p0">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th class="text-center">Present</th>
+          <th class="text-center">Late</th>
+          <th class="text-center">Half-day</th>
+          <th class="text-center">Absent</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+          {% if emp.id in summary %}
+          {% set s = summary[emp.id] %}
+          <tr>
+            <td>
+              <div class="emp-cell">
+                <div class="avatar">{{ emp.first_name[0] }}{{ emp.last_name[0] }}</div>
+                <div>
+                  <strong>{{ emp.full_name }}</strong><br>
+                  <small class="text-muted">{{ emp.department.name if emp.department else '—' }}</small>
+                </div>
+              </div>
+            </td>
+            <td class="text-center"><span class="badge badge-success">{{ s.get('present', 0) }}</span></td>
+            <td class="text-center"><span class="badge badge-warning">{{ s.get('late', 0) }}</span></td>
+            <td class="text-center"><span class="badge badge-info">{{ s.get('half-day', 0) }}</span></td>
+            <td class="text-center"><span class="badge badge-danger">{{ s.get('absent', 0) }}</span></td>
+          </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fa fa-calendar-xmark"></i>
+    <p>No attendance records for this period.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

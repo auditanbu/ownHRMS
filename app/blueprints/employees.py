@@ -1,0 +1,172 @@
+from datetime import date
+from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask_login import login_required
+from app.models import Employee, Department, Role
+from app import db
+
+employees_bp = Blueprint('employees', __name__, url_prefix='/employees')
+
+
+def _next_employee_id():
+    last = Employee.query.order_by(Employee.id.desc()).first()
+    num = (last.id + 1) if last else 1
+    return f'EMP{num:04d}'
+
+
+@employees_bp.route('/')
+@login_required
+def index():
+    search = request.args.get('search', '').strip()
+    dept_id = request.args.get('department', type=int)
+    status = request.args.get('status', 'active')
+
+    q = Employee.query
+    if search:
+        q = q.filter(
+            db.or_(
+                Employee.first_name.ilike(f'%{search}%'),
+                Employee.last_name.ilike(f'%{search}%'),
+                Employee.employee_id.ilike(f'%{search}%'),
+                Employee.email.ilike(f'%{search}%'),
+            )
+        )
+    if dept_id:
+        q = q.filter_by(department_id=dept_id)
+    if status:
+        q = q.filter_by(status=status)
+
+    employees = q.order_by(Employee.first_name).all()
+    departments = Department.query.order_by(Department.name).all()
+    return render_template('employees/index.html', employees=employees,
+                           departments=departments, search=search,
+                           dept_id=dept_id, status=status)
+
+
+@employees_bp.route('/new', methods=['GET', 'POST'])
+@login_required
+def new():
+    departments = Department.query.order_by(Department.name).all()
+    roles = Role.query.order_by(Role.name).all()
+    if request.method == 'POST':
+        emp = Employee(
+            employee_id=_next_employee_id(),
+            first_name=request.form['first_name'].strip(),
+            last_name=request.form['last_name'].strip(),
+            email=request.form['email'].strip(),
+            phone=request.form.get('phone', '').strip(),
+            gender=request.form.get('gender'),
+            address=request.form.get('address', '').strip(),
+            salary=float(request.form.get('salary') or 0),
+            department_id=request.form.get('department_id', type=int),
+            role_id=request.form.get('role_id', type=int),
+            status=request.form.get('status', 'active'),
+        )
+        dob_str = request.form.get('date_of_birth')
+        if dob_str:
+            emp.date_of_birth = date.fromisoformat(dob_str)
+        joined_str = request.form.get('date_joined')
+        emp.date_joined = date.fromisoformat(joined_str) if joined_str else date.today()
+        try:
+            db.session.add(emp)
+            db.session.commit()
+            flash(f'Employee {emp.full_name} added successfully.', 'success')
+            return redirect(url_for('employees.detail', id=emp.id))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error: {e}', 'danger')
+    return render_template('employees/form.html', employee=None,
+                           departments=departments, roles=roles)
+
+
+@employees_bp.route('/<int:id>')
+@login_required
+def detail(id):
+    emp = Employee.query.get_or_404(id)
+    recent_attendance = emp.attendances.order_by(
+        db.desc('date')).limit(10).all()
+    recent_leaves = emp.leave_requests.order_by(
+        db.desc('applied_on')).limit(5).all()
+    return render_template('employees/detail.html', employee=emp,
+                           recent_attendance=recent_attendance,
+                           recent_leaves=recent_leaves)
+
+
+@employees_bp.route('/<int:id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit(id):
+    emp = Employee.query.get_or_404(id)
+    departments = Department.query.order_by(Department.name).all()
+    roles = Role.query.order_by(Role.name).all()
+    if request.method == 'POST':
+        emp.first_name = request.form['first_name'].strip()
+        emp.last_name = request.form['last_name'].strip()
+        emp.email = request.form['email'].strip()
+        emp.phone = request.form.get('phone', '').strip()
+        emp.gender = request.form.get('gender')
+        emp.address = request.form.get('address', '').strip()
+        emp.salary = float(request.form.get('salary') or 0)
+        emp.department_id = request.form.get('department_id', type=int)
+        emp.role_id = request.form.get('role_id', type=int)
+        emp.status = request.form.get('status', 'active')
+        dob_str = request.form.get('date_of_birth')
+        if dob_str:
+            emp.date_of_birth = date.fromisoformat(dob_str)
+        joined_str = request.form.get('date_joined')
+        if joined_str:
+            emp.date_joined = date.fromisoformat(joined_str)
+        try:
+            db.session.commit()
+            flash('Employee updated successfully.', 'success')
+            return redirect(url_for('employees.detail', id=emp.id))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error: {e}', 'danger')
+    return render_template('employees/form.html', employee=emp,
+                           departments=departments, roles=roles)
+
+
+@employees_bp.route('/<int:id>/delete', methods=['POST'])
+@login_required
+def delete(id):
+    emp = Employee.query.get_or_404(id)
+    name = emp.full_name
+    try:
+        db.session.delete(emp)
+        db.session.commit()
+        flash(f'Employee {name} has been removed.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error: {e}', 'danger')
+    return redirect(url_for('employees.index'))
+
+
+@employees_bp.route('/departments')
+@login_required
+def departments():
+    depts = Department.query.order_by(Department.name).all()
+    return render_template('employees/departments.html', departments=depts)
+
+
+@employees_bp.route('/departments/new', methods=['POST'])
+@login_required
+def new_department():
+    name = request.form.get('name', '').strip()
+    if name:
+        d = Department(name=name)
+        db.session.add(d)
+        db.session.commit()
+        flash(f'Department "{name}" created.', 'success')
+    return redirect(url_for('employees.departments'))
+
+
+@employees_bp.route('/departments/<int:id>/delete', methods=['POST'])
+@login_required
+def delete_department(id):
+    d = Department.query.get_or_404(id)
+    if d.employees.count() > 0:
+        flash('Cannot delete department with employees.', 'danger')
+    else:
+        db.session.delete(d)
+        db.session.commit()
+        flash(f'Department "{d.name}" deleted.', 'success')
+    return redirect(url_for('employees.departments'))

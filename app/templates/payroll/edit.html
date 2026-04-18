@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Edit Payroll{% endblock %}
+{% block page_title %}Edit Payroll Record{% endblock %}
+
+{% set month_names = ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+
+{% block content %}
+<div class="card" style="max-width:540px;">
+  <div class="card-header">
+    <h3>{{ record.employee.full_name }} — {{ month_names[record.month-1] }} {{ record.year }}</h3>
+    <a href="{{ url_for('payroll.index', month=record.month, year=record.year) }}" class="btn btn-secondary">
+      <i class="fa fa-arrow-left"></i> Back
+    </a>
+  </div>
+  <form method="POST" action="{{ url_for('payroll.edit', id=record.id) }}" class="card-body">
+    <div class="form-group">
+      <label>Basic Salary ($)</label>
+      <input type="number" name="basic_salary" class="form-control" step="0.01"
+             value="{{ record.basic_salary }}" oninput="calcNet()" id="basic" />
+    </div>
+    <div class="form-group">
+      <label>Allowances ($)</label>
+      <input type="number" name="allowances" class="form-control" step="0.01"
+             value="{{ record.allowances }}" oninput="calcNet()" id="allowances" />
+    </div>
+    <div class="form-group">
+      <label>Deductions ($)</label>
+      <input type="number" name="deductions" class="form-control" step="0.01"
+             value="{{ record.deductions }}" oninput="calcNet()" id="deductions" />
+    </div>
+    <div class="form-group">
+      <label>Tax ($)</label>
+      <input type="number" name="tax" class="form-control" step="0.01"
+             value="{{ record.tax }}" oninput="calcNet()" id="tax" />
+    </div>
+    <div class="form-group">
+      <label>Net Salary ($)</label>
+      <input type="number" name="net_salary_display" class="form-control" id="netDisplay"
+             value="{{ record.net_salary }}" readonly style="background:#f5f5f5;" />
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea name="notes" class="form-control" rows="2">{{ record.notes or '' }}</textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save</button>
+    </div>
+  </form>
+</div>
+<script>
+function calcNet() {
+  const b = parseFloat(document.getElementById('basic').value) || 0;
+  const a = parseFloat(document.getElementById('allowances').value) || 0;
+  const d = parseFloat(document.getElementById('deductions').value) || 0;
+  const t = parseFloat(document.getElementById('tax').value) || 0;
+  document.getElementById('netDisplay').value = (b + a - d - t).toFixed(2);
+}
+</script>
+{% endblock %}

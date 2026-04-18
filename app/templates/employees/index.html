@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Employees{% endblock %}
+{% block page_title %}Employees{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+  <a href="{{ url_for('employees.new') }}" class="btn btn-primary">
+    <i class="fa fa-user-plus"></i> Add Employee
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Employee Directory</h3>
+    <form method="GET" class="filter-form">
+      <input type="text" name="search" value="{{ search }}" placeholder="Search name, ID, email…" class="form-control" />
+      <select name="department" class="form-control">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+          <option value="{{ d.id }}" {% if dept_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="status" class="form-control">
+        <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+        <option value="terminated" {% if status == 'terminated' %}selected{% endif %}>Terminated</option>
+        <option value="">All</option>
+      </select>
+      <button type="submit" class="btn btn-secondary"><i class="fa fa-search"></i></button>
+    </form>
+  </div>
+  <div class="card-body p0">
+    {% if employees %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Department</th>
+          <th>Role</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td><span class="badge badge-gray">{{ emp.employee_id }}</span></td>
+          <td>
+            <div class="emp-cell">
+              <div class="avatar">{{ emp.first_name[0] }}{{ emp.last_name[0] }}</div>
+              <div>
+                <strong>{{ emp.full_name }}</strong><br>
+                <small class="text-muted">{{ emp.phone or '—' }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ emp.department.name if emp.department else '—' }}</td>
+          <td>{{ emp.role.name if emp.role else '—' }}</td>
+          <td>{{ emp.email }}</td>
+          <td>
+            <span class="badge badge-{{ 'success' if emp.status == 'active' else ('warning' if emp.status == 'inactive' else 'danger') }}">
+              {{ emp.status.title() }}
+            </span>
+          </td>
+          <td class="actions-cell">
+            <a href="{{ url_for('employees.detail', id=emp.id) }}" class="btn btn-sm btn-outline" title="View"><i class="fa fa-eye"></i></a>
+            <a href="{{ url_for('employees.edit', id=emp.id) }}" class="btn btn-sm btn-outline" title="Edit"><i class="fa fa-pen"></i></a>
+            <form method="POST" action="{{ url_for('employees.delete', id=emp.id) }}" class="inline-form" onsubmit="return confirm('Delete {{ emp.full_name }}?')">
+              <button type="submit" class="btn btn-sm btn-danger" title="Delete"><i class="fa fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa fa-users-slash"></i>
+      <p>No employees found.</p>
+      <a href="{{ url_for('employees.new') }}" class="btn btn-primary">Add First Employee</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fa fa-clock"></i> Mark Attendance</h3>
+    <div class="header-actions">
+      <a href="{{ url_for('attendance.report') }}" class="btn btn-outline btn-sm">
+        <i class="fa fa-chart-bar"></i> Report
+      </a>
+    </div>
+  </div>
+  <div class="card-body">
+    <form method="GET" class="filter-form">
+      <input type="date" name="date" value="{{ selected_date.isoformat() }}" class="form-control" />
+      <select name="department" class="form-control">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+          <option value="{{ d.id }}" {% if dept_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary"><i class="fa fa-filter"></i> Filter</button>
+    </form>
+  </div>
+
+  <form method="POST" action="{{ url_for('attendance.mark') }}">
+    <input type="hidden" name="date" value="{{ selected_date.isoformat() }}" />
+    <div class="card-body p0">
+      {% if employees %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Status</th>
+            <th>Check In</th>
+            <th>Check Out</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for emp in employees %}
+          {% set rec = records.get(emp.id) %}
+          <input type="hidden" name="employee_ids" value="{{ emp.id }}" />
+          <tr>
+            <td>
+              <div class="emp-cell">
+                <div class="avatar">{{ emp.first_name[0] }}{{ emp.last_name[0] }}</div>
+                <div>
+                  <strong>{{ emp.full_name }}</strong><br>
+                  <small class="text-muted">{{ emp.department.name if emp.department else '—' }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <select name="status_{{ emp.id }}" class="form-control status-select" data-emp="{{ emp.id }}">
+                {% for s in ['present', 'late', 'half-day', 'absent'] %}
+                  <option value="{{ s }}" {% if rec and rec.status == s %}selected{% elif not rec and s == 'absent' %}selected{% endif %}>{{ s.title() }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>
+              <input type="time" name="check_in_{{ emp.id }}" class="form-control"
+                     value="{{ rec.check_in.strftime('%H:%M') if rec and rec.check_in else '' }}" />
+            </td>
+            <td>
+              <input type="time" name="check_out_{{ emp.id }}" class="form-control"
+                     value="{{ rec.check_out.strftime('%H:%M') if rec and rec.check_out else '' }}" />
+            </td>
+            <td>
+              <input type="text" name="notes_{{ emp.id }}" class="form-control"
+                     value="{{ rec.notes if rec else '' }}" placeholder="Optional note" />
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <i class="fa fa-users-slash"></i>
+        <p>No active employees found.</p>
+      </div>
+      {% endif %}
+    </div>
+    {% if employees %}
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary">
+        <i class="fa fa-save"></i> Save Attendance for {{ selected_date.strftime('%B %d, %Y') }}
+      </button>
+    </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

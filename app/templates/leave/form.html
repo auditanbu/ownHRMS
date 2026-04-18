@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}New Leave Request{% endblock %}
+{% block page_title %}New Leave Request{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:600px;">
+  <div class="card-header">
+    <h3>Submit Leave Request</h3>
+    <a href="{{ url_for('leave.index') }}" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Back</a>
+  </div>
+  <form method="POST" action="{{ url_for('leave.new') }}" class="card-body">
+    <div class="form-group">
+      <label>Employee *</label>
+      <select name="employee_id" class="form-control" required>
+        <option value="">— Select Employee —</option>
+        {% for emp in employees %}
+          <option value="{{ emp.id }}">{{ emp.full_name }} ({{ emp.employee_id }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Leave Type *</label>
+      <select name="leave_type_id" class="form-control" required>
+        <option value="">— Select Type —</option>
+        {% for lt in leave_types %}
+          <option value="{{ lt.id }}">{{ lt.name }} ({{ lt.days_allowed }} days/year)</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Start Date *</label>
+        <input type="date" name="start_date" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label>End Date *</label>
+        <input type="date" name="end_date" class="form-control" required />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Reason</label>
+      <textarea name="reason" class="form-control" rows="3" placeholder="Reason for leave…"></textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Submit Request</button>
+      <a href="{{ url_for('leave.index') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

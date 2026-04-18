@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Payroll{% endblock %}
+{% block page_title %}Payroll{% endblock %}
+
+{% block content %}
+{% set month_names = ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fa fa-money-bill-wave"></i> Payroll — {{ month_names[month-1] }} {{ year }}</h3>
+  </div>
+  <div class="card-body">
+    <div class="payroll-controls">
+      <form method="GET" class="filter-form">
+        <select name="month" class="form-control">
+          {% for i in range(1, 13) %}
+            <option value="{{ i }}" {% if month == i %}selected{% endif %}>{{ month_names[i-1] }}</option>
+          {% endfor %}
+        </select>
+        <select name="year" class="form-control">
+          {% for y in range(2023, 2028) %}
+            <option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+        <select name="status" class="form-control">
+          <option value="">All Status</option>
+          <option value="draft" {% if status == 'draft' %}selected{% endif %}>Draft</option>
+          <option value="processed" {% if status == 'processed' %}selected{% endif %}>Processed</option>
+          <option value="paid" {% if status == 'paid' %}selected{% endif %}>Paid</option>
+        </select>
+        <button type="submit" class="btn btn-secondary"><i class="fa fa-filter"></i> Filter</button>
+      </form>
+
+      <form method="POST" action="{{ url_for('payroll.generate') }}" style="display:inline;">
+        <input type="hidden" name="month" value="{{ month }}" />
+        <input type="hidden" name="year" value="{{ year }}" />
+        <button type="submit" class="btn btn-primary" onclick="return confirm('Generate payroll for {{ month_names[month-1] }} {{ year }}?')">
+          <i class="fa fa-wand-magic-sparkles"></i> Generate Payroll
+        </button>
+      </form>
+    </div>
+  </div>
+
+  {% if records %}
+  <form method="POST" action="{{ url_for('payroll.bulk_action') }}">
+    <input type="hidden" name="month" value="{{ month }}" />
+    <input type="hidden" name="year" value="{{ year }}" />
+    <div class="card-body p0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAll" /></th>
+            <th>Employee</th>
+            <th class="text-right">Basic</th>
+            <th class="text-right">Allowances</th>
+            <th class="text-right">Deductions</th>
+            <th class="text-right">Tax</th>
+            <th class="text-right">Net Salary</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td><input type="checkbox" name="record_ids" value="{{ r.id }}" class="row-check" /></td>
+            <td>
+              <strong>{{ r.employee.full_name }}</strong><br>
+              <small class="text-muted">{{ r.employee.department.name if r.employee.department else '—' }}</small>
+            </td>
+            <td class="text-right">${{ "{:,.2f}".format(r.basic_salary) }}</td>
+            <td class="text-right text-green">+${{ "{:,.2f}".format(r.allowances) }}</td>
+            <td class="text-right text-orange">-${{ "{:,.2f}".format(r.deductions) }}</td>
+            <td class="text-right text-red">-${{ "{:,.2f}".format(r.tax) }}</td>
+            <td class="text-right"><strong>${{ "{:,.2f}".format(r.net_salary) }}</strong></td>
+            <td>
+              <span class="badge badge-{{ 'secondary' if r.status == 'draft' else ('warning' if r.status == 'processed' else 'success') }}">
+                {{ r.status.title() }}
+              </span>
+            </td>
+            <td class="actions-cell">
+              <a href="{{ url_for('payroll.edit', id=r.id) }}" class="btn btn-sm btn-outline" title="Edit"><i class="fa fa-pen"></i></a>
+              <a href="{{ url_for('payroll.slip', id=r.id) }}" class="btn btn-sm btn-outline" title="Slip" target="_blank"><i class="fa fa-file-pdf"></i></a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6" class="text-right"><strong>Total Net:</strong></td>
+            <td class="text-right"><strong>${{ "{:,.2f}".format(total_net) }}</strong></td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="card-footer bulk-actions">
+      <span class="text-muted">With selected:</span>
+      <button type="submit" name="action" value="process" class="btn btn-warning btn-sm">
+        <i class="fa fa-check-double"></i> Mark Processed
+      </button>
+      <button type="submit" name="action" value="pay" class="btn btn-success btn-sm">
+        <i class="fa fa-money-bill"></i> Mark Paid
+      </button>
+    </div>
+  </form>
+  {% else %}
+  <div class="empty-state">
+    <i class="fa fa-file-invoice-dollar"></i>
+    <p>No payroll records for this period.</p>
+    <form method="POST" action="{{ url_for('payroll.generate') }}">
+      <input type="hidden" name="month" value="{{ month }}" />
+      <input type="hidden" name="year" value="{{ year }}" />
+      <button type="submit" class="btn btn-primary">Generate Now</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

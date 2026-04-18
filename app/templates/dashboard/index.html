@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <div class="stat-icon"><i class="fa fa-users"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ total_employees }}</div>
+      <div class="stat-label">Total Employees</div>
+    </div>
+  </div>
+  <div class="stat-card stat-green">
+    <div class="stat-icon"><i class="fa fa-user-check"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ present_today }}</div>
+      <div class="stat-label">Present Today</div>
+    </div>
+  </div>
+  <div class="stat-card stat-yellow">
+    <div class="stat-icon"><i class="fa fa-user-clock"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ late_today }}</div>
+      <div class="stat-label">Late Today</div>
+    </div>
+  </div>
+  <div class="stat-card stat-red">
+    <div class="stat-icon"><i class="fa fa-user-minus"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ absent_today }}</div>
+      <div class="stat-label">Absent Today</div>
+    </div>
+  </div>
+  <div class="stat-card stat-purple">
+    <div class="stat-icon"><i class="fa fa-calendar-xmark"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ pending_leaves }}</div>
+      <div class="stat-label">Pending Leaves</div>
+    </div>
+  </div>
+  <div class="stat-card stat-teal">
+    <div class="stat-icon"><i class="fa fa-money-bill-wave"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">${{ "{:,.0f}".format(payroll_total) }}</div>
+      <div class="stat-label">Payroll This Month</div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-row">
+  <!-- Attendance Trend Chart -->
+  <div class="card flex-2">
+    <div class="card-header">
+      <h3><i class="fa fa-chart-line"></i> Attendance – Last 7 Days</h3>
+    </div>
+    <div class="card-body">
+      <canvas id="attendanceChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- Recent Leave Requests -->
+  <div class="card flex-1">
+    <div class="card-header">
+      <h3><i class="fa fa-calendar-minus"></i> Pending Leave Requests</h3>
+      <a href="{{ url_for('leave.index', status='pending') }}" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="card-body p0">
+      {% if recent_leaves %}
+        <table class="table table-compact">
+          <tbody>
+            {% for lr in recent_leaves %}
+            <tr>
+              <td>
+                <strong>{{ lr.employee.full_name }}</strong><br>
+                <small class="text-muted">{{ lr.leave_type.name }}</small>
+              </td>
+              <td>
+                <span class="badge badge-{{ 'warning' if lr.status == 'pending' else ('success' if lr.status == 'approved' else 'danger') }}">
+                  {{ lr.status.title() }}
+                </span>
+              </td>
+              <td class="text-right">
+                <small>{{ lr.days_requested }} day(s)</small>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state"><i class="fa fa-check-circle"></i> No pending requests</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-row">
+  <div class="card flex-1">
+    <div class="card-header">
+      <h3><i class="fa fa-bolt"></i> Quick Actions</h3>
+    </div>
+    <div class="card-body">
+      <div class="quick-actions">
+        <a href="{{ url_for('employees.new') }}" class="quick-action">
+          <i class="fa fa-user-plus"></i><span>Add Employee</span>
+        </a>
+        <a href="{{ url_for('attendance.index') }}" class="quick-action">
+          <i class="fa fa-clock"></i><span>Mark Attendance</span>
+        </a>
+        <a href="{{ url_for('leave.new') }}" class="quick-action">
+          <i class="fa fa-calendar-plus"></i><span>New Leave</span>
+        </a>
+        <a href="{{ url_for('payroll.index') }}" class="quick-action">
+          <i class="fa fa-file-invoice-dollar"></i><span>Payroll</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const trendData = {{ trend | tojson }};
+window.addEventListener('DOMContentLoaded', () => {
+  const ctx = document.getElementById('attendanceChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: trendData.map(d => d.date),
+      datasets: [{
+        label: 'Present',
+        data: trendData.map(d => d.count),
+        fill: true,
+        backgroundColor: 'rgba(59,130,246,0.1)',
+        borderColor: '#3b82f6',
+        borderWidth: 2,
+        pointBackgroundColor: '#3b82f6',
+        tension: 0.4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}

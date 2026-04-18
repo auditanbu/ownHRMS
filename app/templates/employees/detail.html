@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}{{ employee.full_name }}{% endblock %}
+{% block page_title %}Employee Profile{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+  <a href="{{ url_for('employees.edit', id=employee.id) }}" class="btn btn-primary">
+    <i class="fa fa-pen"></i> Edit
+  </a>
+  <a href="{{ url_for('employees.index') }}" class="btn btn-secondary">
+    <i class="fa fa-arrow-left"></i> Back
+  </a>
+</div>
+
+<div class="profile-layout">
+  <div class="card profile-card">
+    <div class="profile-avatar">{{ employee.first_name[0] }}{{ employee.last_name[0] }}</div>
+    <h2>{{ employee.full_name }}</h2>
+    <p class="text-muted">{{ employee.role.name if employee.role else 'N/A' }}</p>
+    <span class="badge badge-{{ 'success' if employee.status == 'active' else ('warning' if employee.status == 'inactive' else 'danger') }} badge-lg">
+      {{ employee.status.title() }}
+    </span>
+    <div class="profile-meta">
+      <div><i class="fa fa-id-badge"></i> {{ employee.employee_id }}</div>
+      <div><i class="fa fa-envelope"></i> {{ employee.email }}</div>
+      <div><i class="fa fa-phone"></i> {{ employee.phone or '—' }}</div>
+      <div><i class="fa fa-sitemap"></i> {{ employee.department.name if employee.department else '—' }}</div>
+      <div><i class="fa fa-calendar"></i> Joined: {{ employee.date_joined.strftime('%b %d, %Y') if employee.date_joined else '—' }}</div>
+      <div><i class="fa fa-dollar-sign"></i> Salary: ${{ "{:,.2f}".format(employee.salary) }}</div>
+    </div>
+  </div>
+
+  <div class="profile-details">
+    <div class="card">
+      <div class="card-header"><h3><i class="fa fa-clock"></i> Recent Attendance</h3></div>
+      <div class="card-body p0">
+        {% if recent_attendance %}
+        <table class="table table-compact">
+          <thead><tr><th>Date</th><th>Status</th><th>Check In</th><th>Check Out</th><th>Hours</th></tr></thead>
+          <tbody>
+            {% for a in recent_attendance %}
+            <tr>
+              <td>{{ a.date.strftime('%b %d, %Y') }}</td>
+              <td><span class="badge badge-{{ 'success' if a.status == 'present' else ('warning' if a.status == 'late' else ('info' if a.status == 'half-day' else 'danger')) }}">{{ a.status.title() }}</span></td>
+              <td>{{ a.check_in.strftime('%H:%M') if a.check_in else '—' }}</td>
+              <td>{{ a.check_out.strftime('%H:%M') if a.check_out else '—' }}</td>
+              <td>{{ a.hours_worked }}h</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state"><i class="fa fa-clock"></i> No attendance records.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fa fa-calendar-minus"></i> Recent Leave Requests</h3>
+        <a href="{{ url_for('leave.new') }}" class="btn btn-sm btn-outline">+ New</a>
+      </div>
+      <div class="card-body p0">
+        {% if recent_leaves %}
+        <table class="table table-compact">
+          <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for lr in recent_leaves %}
+            <tr>
+              <td>{{ lr.leave_type.name }}</td>
+              <td>{{ lr.start_date.strftime('%b %d') }}</td>
+              <td>{{ lr.end_date.strftime('%b %d, %Y') }}</td>
+              <td>{{ lr.days_requested }}</td>
+              <td><span class="badge badge-{{ 'warning' if lr.status == 'pending' else ('success' if lr.status == 'approved' else 'danger') }}">{{ lr.status.title() }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state"><i class="fa fa-calendar"></i> No leave requests.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

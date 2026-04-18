@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}HRMS{% endblock %} | OwnHRMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+{% if current_user.is_authenticated %}
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <i class="fa-solid fa-building-user"></i>
+      <span>OwnHRMS</span>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle"><i class="fa fa-bars"></i></button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('dashboard.index') }}" class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+      <i class="fa fa-chart-pie"></i><span>Dashboard</span>
+    </a>
+    <div class="nav-section">Workforce</div>
+    <a href="{{ url_for('employees.index') }}" class="nav-item {% if 'employees' in request.endpoint %}active{% endif %}">
+      <i class="fa fa-users"></i><span>Employees</span>
+    </a>
+    <a href="{{ url_for('employees.departments') }}" class="nav-item {% if request.endpoint == 'employees.departments' %}active{% endif %}">
+      <i class="fa fa-sitemap"></i><span>Departments</span>
+    </a>
+    <div class="nav-section">Time & Leave</div>
+    <a href="{{ url_for('attendance.index') }}" class="nav-item {% if 'attendance' in request.endpoint %}active{% endif %}">
+      <i class="fa fa-clock"></i><span>Attendance</span>
+    </a>
+    <a href="{{ url_for('attendance.report') }}" class="nav-item {% if request.endpoint == 'attendance.report' %}active{% endif %}">
+      <i class="fa fa-calendar-check"></i><span>Attendance Report</span>
+    </a>
+    <a href="{{ url_for('leave.index') }}" class="nav-item {% if 'leave' in request.endpoint and request.endpoint != 'leave.types' %}active{% endif %}">
+      <i class="fa fa-calendar-minus"></i><span>Leave Requests</span>
+    </a>
+    <a href="{{ url_for('leave.types') }}" class="nav-item {% if request.endpoint == 'leave.types' %}active{% endif %}">
+      <i class="fa fa-tag"></i><span>Leave Types</span>
+    </a>
+    <div class="nav-section">Finance</div>
+    <a href="{{ url_for('payroll.index') }}" class="nav-item {% if 'payroll' in request.endpoint %}active{% endif %}">
+      <i class="fa fa-money-bill-wave"></i><span>Payroll</span>
+    </a>
+    <div class="nav-section">Account</div>
+    <a href="{{ url_for('auth.change_password') }}" class="nav-item {% if request.endpoint == 'auth.change_password' %}active{% endif %}">
+      <i class="fa fa-key"></i><span>Change Password</span>
+    </a>
+    <a href="{{ url_for('auth.logout') }}" class="nav-item">
+      <i class="fa fa-right-from-bracket"></i><span>Logout</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- Main Content -->
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="sidebar-toggle-mobile" id="sidebarToggleMobile"><i class="fa fa-bars"></i></button>
+    <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+    <div class="topbar-user">
+      <i class="fa fa-circle-user"></i>
+      <span>{{ current_user.full_name }}</span>
+      {% if current_user.is_admin %}<span class="badge badge-admin">Admin</span>{% endif %}
+    </div>
+  </header>
+
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <i class="fa {% if category == 'success' %}fa-check-circle{% elif category == 'danger' %}fa-exclamation-circle{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-info-circle{% endif %}"></i>
+              {{ message }}
+              <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+{% else %}
+  {% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
